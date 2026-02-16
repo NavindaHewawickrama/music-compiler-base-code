@@ -83,6 +83,7 @@ int yylex();
 #define MAX_NOTES 500
 
 int tempo = 120;
+int tempo_set = 0;  
 char notes[MAX_NOTES][10];
 int durations[MAX_NOTES];
 int note_count = 0;
@@ -288,7 +289,7 @@ void print_music() {
 }
 
 
-#line 292 "music.tab.c"
+#line 293 "music.tab.c"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -729,8 +730,8 @@ static const yytype_int8 yytranslate[] =
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int16 yyrline[] =
 {
-       0,   249,   249,   259,   260,   264,   265,   266,   267,   268,
-     272,   280,   294,   309,   308,   346
+       0,   250,   250,   266,   267,   271,   272,   273,   274,   275,
+     279,   293,   307,   322,   321,   359
 };
 #endif
 
@@ -1306,27 +1307,39 @@ yyreduce:
   switch (yyn)
     {
   case 2: /* program: TOKEN_SONG TOKEN_IDENTIFIER TOKEN_LBRACE statements TOKEN_RBRACE  */
-#line 250 "music.y"
+#line 251 "music.y"
     {
         printf("\nValid Music Program\n");
-        print_music();                    // Show what we stored
-        generate_midi("output.mid");      // Generate MIDI file
-        play_music();                      // Play via PC speaker (optional)
+
+        if(!tempo_set) {
+            printf("No tempo specified. Using default tempo 120 BPM.\n");
+        }
+
+        
+        print_music();                   
+        generate_midi("output.mid");      
+        play_music();                      
     }
-#line 1317 "music.tab.c"
+#line 1324 "music.tab.c"
     break;
 
   case 10: /* tempo_statement: TOKEN_TEMPO TOKEN_NUMBER TOKEN_SEMICOLON  */
-#line 273 "music.y"
+#line 280 "music.y"
     {
+        if((yyvsp[-1].number) < 30 || (yyvsp[-1].number) > 300) {
+            printf("Error: Tempo must be between 30 and 300 BPM.\n");
+            exit(1);
+        }
+
         tempo = (yyvsp[-1].number);
+        tempo_set = 1;
         printf("Tempo set to %d BPM\n", tempo);
     }
-#line 1326 "music.tab.c"
+#line 1339 "music.tab.c"
     break;
 
   case 11: /* play_statement: TOKEN_PLAY TOKEN_NOTE TOKEN_FOR TOKEN_NUMBER TOKEN_SEMICOLON  */
-#line 281 "music.y"
+#line 294 "music.y"
     {
         if(note_count < MAX_NOTES) {
             strcpy(notes[note_count], (yyvsp[-3].string));
@@ -1337,11 +1350,11 @@ yyreduce:
             printf("Maximum notes reached! Cannot add %s\n", (yyvsp[-3].string));
         }
     }
-#line 1341 "music.tab.c"
+#line 1354 "music.tab.c"
     break;
 
   case 12: /* rest_statement: TOKEN_REST TOKEN_NUMBER TOKEN_SEMICOLON  */
-#line 295 "music.y"
+#line 308 "music.y"
     {
         if(note_count < MAX_NOTES) {
             strcpy(notes[note_count], "REST");
@@ -1350,11 +1363,11 @@ yyreduce:
             printf("Added rest (duration %d)\n", (yyvsp[-1].number));
         }
     }
-#line 1354 "music.tab.c"
+#line 1367 "music.tab.c"
     break;
 
   case 13: /* $@1: %empty  */
-#line 309 "music.y"
+#line 322 "music.y"
     {
         // Push repeat info onto stack when we see "repeat N {"
         repeat_top++;
@@ -1363,11 +1376,11 @@ yyreduce:
         printf("Starting repeat block (%d times) at note %d\n", 
                (yyvsp[-1].number), note_count + 1);
     }
-#line 1367 "music.tab.c"
+#line 1380 "music.tab.c"
     break;
 
   case 14: /* repeat_statement: TOKEN_REPEAT TOKEN_NUMBER TOKEN_LBRACE $@1 statements TOKEN_RBRACE  */
-#line 319 "music.y"
+#line 332 "music.y"
     {
         // When we see "}", duplicate the block N-1 more times
         int times = repeat_stack[repeat_top];
@@ -1392,19 +1405,19 @@ yyreduce:
         printf("Repeat block completed. Now at note %d\n", note_count);
         repeat_top--;
     }
-#line 1396 "music.tab.c"
+#line 1409 "music.tab.c"
     break;
 
   case 15: /* stop_statement: TOKEN_STOP TOKEN_SEMICOLON  */
-#line 347 "music.y"
+#line 360 "music.y"
     {
         printf("Stop encountered.\n");
     }
-#line 1404 "music.tab.c"
+#line 1417 "music.tab.c"
     break;
 
 
-#line 1408 "music.tab.c"
+#line 1421 "music.tab.c"
 
       default: break;
     }
@@ -1597,7 +1610,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 352 "music.y"
+#line 365 "music.y"
 
 
 void yyerror(const char *s) {
