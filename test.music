@@ -1,0 +1,7 @@
+song Test {
+    tempo 120;
+    play C4 for 1;
+    play D4 for 1;
+    play E4 for 2;
+    stop;
+}
